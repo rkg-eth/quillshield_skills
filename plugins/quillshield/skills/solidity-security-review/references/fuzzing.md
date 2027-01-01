@@ -184,7 +184,6 @@ What to keep when you change it:
 - **Own books.** The numbers in `Everyone` come from the README and from what people paid in. Taken from the contract, they would repeat its mistakes.
 - **Every function that can be called from outside** gets a function here, also the owner's and the ones on behalf of someone else. So does time.
 - **The attacker is one of the people.** Give them what a stranger has: 1 wei for someone else's account, tokens sent straight to the contract, a signature that was used before, one key fewer than needed.
-- **If the contract sends NFTs or ETH to people, give the attacker two contracts as well.** Nothing happens in a wallet when an NFT arrives. A contract gets a call (`onERC721Received`, `onERC1155Received` or `receive`) and can call others before your contract goes on. Let one of the two sell and the other buy. While the NFT or the ETH arrives, the buyer has the seller change the price or cancel. In one marketplace a rule held through 50,000 calls by wallets. With such a pair it broke, and three calls were enough.
 - **Several chains fit into one test.** Deploy the contract once for each chain and set `vm.chainId` before every call. [The list for bridges](real-bugs/bridges-and-cross-chain.md) has a file with three chains to copy.
 
 What goes wrong most often:
@@ -195,7 +194,70 @@ What goes wrong most often:
 - Give each rule its own `invariant_` function. When two share one, the first failure hides the second until the next run.
 - Without `targetContract`, the fuzzer also calls `mint` on the test token and breaks every rule.
 
-## 3. Run it, and look at the table
+## 3. If it pays ETH or hands out NFTs, one caller has to call back
+
+Reentrancy means that somebody calls the contracts while one of them waits for a payment or an NFT to arrive. Nothing runs at an address without code, so the four people above never find such a bug, however many calls they make. Put this contract among them, also when every function has a guard: the call can go to another contract, such as the share token.
+
+```solidity
+// test/security/CallsBack.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// When ETH or an NFT arrives, it makes the one call that was planned.
+contract CallsBack {
+    uint256 public wentThrough; // planned calls that weren't refused
+    address target;
+    uint256 value;
+    bytes data;
+
+    function plan(address target_, uint256 value_, bytes calldata data_) external {
+        (target, value, data) = (target_, value_, data_);
+    }
+
+    /// For its partner: the buyer plans this call to the seller.
+    function act(address to, bytes calldata what) external {
+        (bool ok,) = to.call(what);
+        require(ok);
+    }
+
+    receive() external payable {
+        callBack();
+    }
+
+    function onERC721Received(address, address, uint256, bytes calldata) external returns (bytes4) {
+        callBack();
+        return this.onERC721Received.selector;
+    }
+
+    function callBack() internal {
+        bytes memory planned = data;
+        if (planned.length == 0) return;
+        delete data; // only once, or it never ends
+        (bool ok,) = target.call{value: value}(planned);
+        if (ok) ++wentThrough;
+    }
+}
+```
+
+In `Everyone` it takes the place of one of the four addresses, and the fuzzer gets a function that picks its next call. For a pool that takes ETH with `deposit()` and pays it back with `withdraw(shares)`:
+
+```solidity
+    function plan(uint256 what, uint256 amount) external {
+        what %= 2; // one line for each function that an outsider can call
+        if (what == 0) caller.plan(address(pool), bound(amount, 0, 100 ether), abi.encodeCall(pool.deposit, ()));
+        if (what == 1) caller.plan(address(pool), 0, abi.encodeCall(pool.withdraw, (amount)));
+    }
+```
+
+- **List every function that an outsider can call, in the other contracts too.** In one pool the theft went through the share token's `transfer`, the most harmless looking line of all. Without it the test passed 20 times out of 20.
+- **A sale has two sides, so give the attacker two of these contracts.** One sells and the other buys. While the NFT arrives, the buyer calls `act` on the seller, and the seller changes the price or cancels.
+- **These calls go past `Everyone`.** Books that add up the amounts there don't see them, and the rule breaks on a contract that is right. Write down what the balances of this person say before and after each call.
+- **Put `wentThrough` into the report.** Print it with `console.log` in `afterInvariant` and run with `-vv`; it shows the last run. 0 means that the contract refused every call, or that the plan has a mistake and the test looked at nothing. Find out which.
+- **Run it with five seeds**, and `forge clean` before each, because Foundry tries a saved failure first: `--fuzz-seed 1` to `--fuzz-seed 5`.
+- Foundry's setting `call_override` is no replacement. Through a contract like `Everyone` it finds nothing, and it can fail a contract that is right.
+- ERC-1155 tokens need `onERC1155Received` and `onERC1155BatchReceived` as well.
+
+## 4. Run it, and look at the table
 
     FOUNDRY_INVARIANT_RUNS=500 FOUNDRY_INVARIANT_DEPTH=100 forge test --match-path 'test/security/*'
 
@@ -205,7 +267,7 @@ Foundry's table shows how often each function was called and how often that fail
 
 Then test the rules. In a copy of the project, take out a line that a rule depends on, such as the one that lowers a total, and run again. A rule that still holds isn't looking.
 
-## 4. When a rule breaks
+## 5. When a rule breaks
 
 1. Suspect the test first. Go through the calls by hand and work out what the README promises at each one. Often the books missed something, such as a message that went through on the honest path.
 2. Write the calls as a normal test with names and round numbers. That one goes into the report.

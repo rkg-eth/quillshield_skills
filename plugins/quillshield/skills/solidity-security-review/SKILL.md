@@ -72,7 +72,7 @@ You have read the functions one at a time. A test tool can call them in thousand
 
 Run it now, also when reading has already turned up bugs. It is there for the ones that reading misses, such as a transfer that is refunded and then arrives after all, so that both sides are paid.
 
-Take the rules from step 2 and the section "Rules for the fuzzer" in the list you opened in step 3. Write them as a test and let it make 50,000 random calls, which takes seconds for most contracts. [references/fuzzing.md](references/fuzzing.md) has a test file to copy, the commands for Foundry and Hardhat 3, and the mistakes that make such a test pass when it shouldn't. The list for bridges has a second file that plays three chains in one test.
+Take the rules from step 2 and the section "Rules for the fuzzer" in the list you opened in step 3. Write them as a test and let it make 50,000 random calls, which takes seconds for most contracts. [references/fuzzing.md](references/fuzzing.md) has a test file to copy, the commands for Foundry and Hardhat 3, and the mistakes that make such a test pass when it shouldn't. If the contract pays ETH or hands out NFTs, one of the callers has to be a contract that calls back, or the fuzzer never sees reentrancy: that page has one to copy. The list for bridges has a second file that plays three chains in one test.
 
 Do this when the contract keeps or pays out money for several people, counts votes or supply, or passes messages between chains, and the change touches that part. Skip it for a getter, an event or a comment, and say that you did.
 
