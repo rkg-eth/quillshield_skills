@@ -191,6 +191,7 @@ What goes wrong most often:
 - `vm.startPrank` stays on when the call after it reverts, and later calls fail for no reason. Use `vm.prank` before each call.
 - A failed assert inside `Everyone` can go unheard. Foundry 1.7 counts it as one more call that reverted. Write the failure into a variable such as `stuck` and check that in an `invariant_` function.
 - What an `invariant_` function changes is thrown away. Keep the books in `Everyone`.
+- Give each rule its own `invariant_` function. When two share one, the first failure hides the second until the next run.
 - Without `targetContract`, the fuzzer also calls `mint` on the test token and breaks every rule.
 
 ## 3. Run it, and look at the table
