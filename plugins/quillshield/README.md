@@ -6,7 +6,7 @@ Security for Solidity smart contracts, in the AI app where you write them. Ask f
 
 | Skill | What happens | Cost |
 | --- | --- | --- |
-| `solidity-security-review` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It compares the code with 272 real, fixed bugs from public audit reports, lets Foundry or Hardhat 3 attack the rules with thousands of random calls, and shows each bug with a test. | Free, no account |
+| `solidity-security-review` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It compares the code with real, fixed bugs from contracts of its kind, out of 272 in public audit reports, lets Foundry or Hardhat 3 attack the rules with thousands of random calls, and shows each bug with a test. | Free, no account |
 | `quillshield-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and nothing starts before you say yes. | From $49 (as of November 2026) |
 | `fix-audit-findings` | Your assistant takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
 

@@ -1,6 +1,6 @@
 ---
 name: solidity-security-review
-description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with 272 real, fixed High and Critical bugs from QuillAudits' public audit reports, sorted by kind of contract, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project or on a contract pasted into a chat, and needs no account.
+description: Review a Solidity change for security bugs before it is committed, merged or deployed. Compares it with real, fixed High and Critical bugs from contracts of its kind, out of 272 in QuillAudits' public audit reports, has the fuzzer of Foundry or Hardhat 3 attack the rules the contract must keep, and backs each finding with a test that shows it. Use when the user adds, edits or generates .sol files and wants them checked, asks whether a contract, a diff, a branch or a pull request with Solidity in it is safe, or says things like "check my contract", "any bugs here?" or "is this ready to deploy?". Works in the user's own project or on a contract pasted into a chat, and needs no account.
 ---
 
 # Security review of a Solidity change
@@ -31,7 +31,7 @@ Then read every changed contract in full, with the contracts it inherits from, c
 
 ## 2. Write down what must stay true
 
-Before you look for bugs, write three to eight rules that the contracts have to keep, in plain words and with their real names. Take them from the docs, the comments, the tests, and what the code does everywhere else. For example:
+Before you look for bugs, write three to eight rules that the contracts have to keep, in plain words and with their real names. Take them from the user, the docs, the comments, the tests, and what the code does everywhere else. For example:
 
 - `totalStaked` is the sum of all `stakes`.
 - Someone whose lock has ended can always withdraw, also while deposits are paused.
@@ -39,7 +39,7 @@ Before you look for bugs, write three to eight rules that the contracts have to 
 
 Take each changed function and ask which rule it could break, who could do that, and with which input. Then hold it next to the other functions that write the same state. If they check the pause, the role or a limit and this one doesn't, or they update a total and this one doesn't, you have your first suspicion.
 
-A rule can be your guess about what the team wants. Say so in the report. The user can correct it in one line.
+A rule that you only read from the code can't find a mistake in that code. Where the docs are silent, for example on when a deposit comes back, don't let the function give the answer. Ask what the one who pays in expects, and what it costs the others when it goes wrong. Such a rule is your guess about what the team wants. Say so in the report, and the user can correct it in one line.
 
 ## 3. Go through the checks
 
@@ -115,7 +115,7 @@ Two or three lines are enough for a Low. The tests pass as long as the bugs are 
 
 **Not proven**: what looks wrong but can't be tested here, and what would settle it. If you can write the test, write it, and move the finding up or drop it.
 
-**Rules**: a table with every rule you tried, whether it held or broke, and how many calls the fuzzer made. Add the rules you didn't try, and why. A rule that held means that these calls didn't break it, and no more than that.
+**Rules**: a table with every rule you tried, where it comes from (the user, the docs, your guess, or only the code), whether it held or broke, and how many calls the fuzzer made. Add the rules you didn't try, and why. A rule that held means that these calls didn't break it, and no more than that.
 
 **What was checked**: the contracts and functions you read, the list of real bugs you used, your answers to its questions in one line each, with the function and the line, and what you left out.
 

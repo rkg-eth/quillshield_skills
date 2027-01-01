@@ -1,6 +1,6 @@
 # Tokens: 25 real bugs
 
-High and Critical findings from QuillAudits' public audit reports, found by QuillAudits' auditors and marked as fixed. Each line says what the code did and links to the report it comes from. All are High unless a line says Critical. The numbers in the headings are the causes in [checks.md](../checks.md).
+High and Critical findings from QuillAudits' public audit reports, found by QuillAudits' auditors and marked as fixed. Each line says what the code did and links to the report it comes from. Findings that are the same mistake can share a line, so the 25 are 22 lines. All are High unless a line says Critical. The numbers in the headings are the causes in [checks.md](../checks.md).
 
 ## Answer these first
 

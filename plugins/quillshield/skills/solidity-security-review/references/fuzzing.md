@@ -184,6 +184,7 @@ What to keep when you change it:
 - **Own books.** The numbers in `Everyone` come from the README and from what people paid in. Taken from the contract, they would repeat its mistakes.
 - **Every function that can be called from outside** gets a function here, also the owner's and the ones on behalf of someone else. So does time.
 - **The attacker is one of the people.** Give them what a stranger has: 1 wei for someone else's account, tokens sent straight to the contract, a signature that was used before, one key fewer than needed.
+- **If the contract sends NFTs or ETH to people, give the attacker two contracts as well.** Nothing happens in a wallet when an NFT arrives. A contract gets a call (`onERC721Received`, `onERC1155Received` or `receive`) and can call others before your contract goes on. Let one of the two sell and the other buy. While the NFT or the ETH arrives, the buyer has the seller change the price or cancel. In one marketplace a rule held through 50,000 calls by wallets. With such a pair it broke, and three calls were enough.
 - **Several chains fit into one test.** Deploy the contract once for each chain and set `vm.chainId` before every call. [The list for bridges](real-bugs/bridges-and-cross-chain.md) has a file with three chains to copy.
 
 What goes wrong most often:
