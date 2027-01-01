@@ -50,7 +50,7 @@ Before you ask for a second quote of the same code, look at `list_quotes`. The f
 
 "Audit my repo" at the start of the chat is not a yes to a price the user hadn't seen. Show the price, ask, and wait.
 
-After the yes, call `pay_quote` with `confirm: true`. It takes the amount from the QuillShield credit and starts the audit. If the tool has an `amount_usd` field, put in the whole price they said yes to, the part from their credit included, for example `"49.00"`. If the answer is `wallet_topup_required`, show what is missing (`shortfall_usd`) and this link, where the user adds credit in the browser: https://shield.quillaudits.com/topup. When they are back, call `get_wallet`, and once the balance covers the quote, `pay_quote` again. Never take card details in the chat, and never start another kind of payment.
+After the yes, call `pay_quote` with `confirm: true`. It takes the amount from the QuillShield credit and starts the audit. If the tool has an `amount_usd` field, put in the whole price they said yes to, the part from their credit included, for example `"49.00"`. If the answer is `wallet_topup_required`, show what is missing (`shortfall_usd`) and this link, where the user adds credit in the browser: https://shield.quillaudits.com/topup. When they are back, call `get_wallet`. Once the balance covers the quote, ask whether to start this audit for that price, and call `pay_quote` again only after another yes. Never take card details in the chat, and never start another kind of payment.
 
 ## 5. While it runs
 

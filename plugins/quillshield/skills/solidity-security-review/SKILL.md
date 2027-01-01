@@ -64,7 +64,7 @@ Each list starts with a few questions. Answer every one, and name the function a
 
 Then go down the bugs and ask of each line whether the same mistake is possible here. Most won't fit. The ones that do go to step 5, because a mistake that looks the same can still be stopped somewhere else.
 
-If Slither is installed (`slither --version`), run it too and treat its High and Medium results as places to look. Only about one in ten of the findings behind that list would match one of its detectors, so an empty Slither report says little.
+If Slither is installed (`slither --version`), run `slither . --exclude-dependencies` too and treat its High and Medium results as places to look. The option leaves out warnings that are only about library code. Don't use `--filter-paths lib` for that: it also hides a warning about the user's own contract as soon as one library line is part of it. Only about one in ten of the findings behind that list would match one of Slither's detectors, so an empty report says little.
 
 ## 4. Let the fuzzer attack the rules
 
