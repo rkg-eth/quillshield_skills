@@ -75,7 +75,7 @@
       "name": "dos-griefing-analysis",
       "source": "./plugins/dos-griefing-analysis",
       "description": "Detects Denial of Service and griefing vulnerabilities — unbounded loops, gas limit exhaustion, external call failure DoS, 63/64 gas griefing, and storage bloat.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": { "name": "QuillShield" }
     },
     {

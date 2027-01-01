@@ -38,8 +38,9 @@ function relay(address target, bytes calldata data, uint256 gasLimit) external {
 
 ```solidity
 function relay(address target, bytes calldata data, uint256 gasLimit) external {
-    // Ensure enough gas for the call + post-call overhead
-    require(gasleft() >= gasLimit + 50000, "Insufficient gas");
+    // Ensure enough gas for the call + post-call overhead.
+    // A new sender's nonce is a new storage slot: 22,100 gas until 26 January 2027, 110,020 from then on
+    require(gasleft() >= gasLimit * 64 / 63 + 150000, "Insufficient gas");
 
     (bool success, bytes memory result) = target.call{gas: gasLimit}(data);
     require(success, string(result)); // MUST check success
@@ -180,36 +181,42 @@ function bid() external payable {
 
 ---
 
-## Block Gas Limit Analysis
+## Gas Limit Analysis
 
-### Current Limits
+### How Much Gas One Call Can Have
 
-| Chain | Gas Limit | Notes |
-|-------|-----------|-------|
-| Ethereum | ~30M | Adjustable via governance |
-| Polygon | ~30M | Similar to Ethereum |
-| Arbitrum | Much higher | L2 has different gas model |
-| Optimism | ~30M (L2 gas) | L1 data gas is separate |
-| BSC | ~140M | Higher than Ethereum |
+| Limit | Ethereum | Other chains |
+|-------|----------|--------------|
+| One transaction | 16,777,216 gas ([EIP-7825](https://eips.ethereum.org/EIPS/eip-7825), since December 2025) | Look up whether the chain has a cap per transaction |
+| One block | Higher, and it changes: `cast block latest --field gasLimit --rpc-url $RPC_URL` | The same command with an RPC address of that chain |
+
+From 26 January 2027 an Ethereum transaction can have more than 16,777,216 gas. The part above it pays only for new state: new storage slots, new accounts and contract code ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)).
 
 ### Gas Cost Estimation for Loops
 
-```
-Per-iteration costs:
-  SLOAD (cold): 2,100 gas
-  SLOAD (warm): 100 gas
-  SSTORE (new): 22,100 gas
-  SSTORE (update): 5,000 gas
-  External call (cold): 2,600 gas + execution
-  External call (warm): 100 gas + execution
-  ERC20 transfer: ~65,000 gas (cold) / ~30,000 gas (warm)
+Ethereum changes these costs on 26 January 2027 at 14:40 UTC (Glamsterdam: [EIP-8037](https://eips.ethereum.org/EIPS/eip-8037) and [EIP-8038](https://eips.ethereum.org/EIPS/eip-8038)). The test network Sepolia has had the new ones since 6 October 2026. Other chains set their own dates.
 
-Example: Reward distribution loop
-  Per iteration: 1 SLOAD + 1 ERC20 transfer = 2,100 + 65,000 = 67,100 gas (cold)
-  Max iterations (30M): 30,000,000 / 67,100 ≈ 447 users
+| Per iteration | Until 26 January 2027 | From then on |
+|---------------|-----------------------|--------------|
+| SLOAD (cold) | 2,100 gas | 2,100 gas |
+| SLOAD (warm) | 100 gas | 100 gas |
+| SSTORE (new slot, cold) | 22,100 gas | 110,020 gas |
+| SSTORE (change a filled slot, cold) | 5,000 gas | 12,100 gas |
+| External call (cold) | 2,600 gas + execution | 3,000 gas + execution |
+| External call (warm) | 100 gas + execution | 100 gas + execution |
 
-  After 447 users, distributeRewards() permanently fails!
 ```
+Example: an airdrop that sends an ERC-20 token to new holders in one loop
+  (measured by QuillAudits on 22 December 2026, with Foundry and Geth)
+
+  Gas of the transaction: 16,777,216
+  Until 26 January 2027: 669 new holders
+  From then on:          148 new holders
+
+  With one holder more the call runs out of gas, and every payout in it is undone.
+```
+
+Measure a loop with both costs: `forge test --hardfork osaka` and `forge test --hardfork amsterdam` (Foundry 1.8.3 or newer).
 
 ---
 
