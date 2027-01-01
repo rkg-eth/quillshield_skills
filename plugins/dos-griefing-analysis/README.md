@@ -5,7 +5,7 @@ A specialized smart contract security skill for detecting Denial of Service and 
 ## What It Does
 
 1. **Detects unbounded loops** — Loops over dynamic arrays that grow with usage
-2. **Identifies gas limit exhaustion** — Operations that exceed block gas limit as data grows
+2. **Identifies gas limit exhaustion** — Operations that need more gas than one transaction can have as data grows
 3. **Finds external call DoS** — Single revert in batch operations blocking all users
 4. **Detects gas griefing** — 63/64 rule exploitation for insufficient gas attacks
 5. **Identifies force-feeding** — `selfdestruct` ETH forcing that breaks balance checks
@@ -36,6 +36,6 @@ dos-griefing-analysis/
 ## Key Concepts
 
 - **Unbounded Loops**: Loops whose iteration count grows with contract usage
-- **Block Gas Limit**: ~30M gas per block; operations exceeding this permanently fail
+- **Gas Limit of a Transaction**: one Ethereum transaction can use at most 16,777,216 gas ([EIP-7825](https://eips.ethereum.org/EIPS/eip-7825)), far less than a block; operations that need more permanently fail
 - **63/64 Rule**: EIP-150 forwards only 63/64 of remaining gas to external calls
 - **Force-Feeding**: Sending ETH to a contract without its consent via `selfdestruct`

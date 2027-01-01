@@ -13,12 +13,16 @@ function processAll() external {
 }
 ```
 
-| Gas per iteration | Max iterations (30M limit) | Users until DoS |
-|-------------------|---------------------------|-----------------|
-| 3,000 gas | 10,000 | 10,000 |
-| 10,000 gas | 3,000 | 3,000 |
-| 50,000 gas | 600 | 600 |
-| 100,000 gas (w/ transfer) | 300 | 300 |
+One Ethereum transaction can use at most 16,777,216 gas (EIP-7825):
+
+| Gas per iteration | Max iterations | Users until DoS |
+|-------------------|----------------|-----------------|
+| 3,000 gas | 5,592 | 5,592 |
+| 10,000 gas | 1,677 | 1,677 |
+| 50,000 gas | 335 | 335 |
+| 100,000 gas (w/ transfer) | 167 | 167 |
+
+For the cost of each operation, see [gas-griefing-vectors.md](gas-griefing-vectors.md#gas-cost-estimation-for-loops).
 
 **Mitigation:** Pagination, pull pattern, or fixed-size batches.
 

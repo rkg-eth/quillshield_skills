@@ -25,7 +25,7 @@ Detect vulnerabilities that allow attackers to **make contracts unusable** (Deni
 
 ### Class 1: Unbounded Loop DoS
 
-Loops that iterate over collections that grow with contract usage. As the collection grows, gas cost increases until the function exceeds the block gas limit and becomes permanently uncallable.
+Loops that iterate over collections that grow with contract usage. As the collection grows, gas cost increases until the function needs more gas than one transaction can have and becomes permanently uncallable.
 
 ```solidity
 // VULNERABLE: Loop over all users — grows forever
@@ -33,7 +33,7 @@ address[] public allUsers;
 
 function distributeRewards() external {
     for (uint i = 0; i < allUsers.length; i++) {
-        // If allUsers has 10,000+ entries, this exceeds block gas limit
+        // With a few hundred entries this can need more gas than one transaction can have
         token.transfer(allUsers[i], calculateReward(allUsers[i]));
     }
 }
@@ -67,9 +67,10 @@ For each loop in the contract:
      - Mapping iteration → VULNERABLE (can't iterate mappings, but workaround arrays are vulnerable)
   2. Can the loop bound grow with contract usage?
   3. What is the gas cost per iteration?
-  4. At what size does total gas exceed 30M? (block gas limit)
+  4. At what size does total gas exceed max_tx_gas, the most one transaction can have?
+     Ethereum: 16,777,216 (EIP-7825). Other chains: look up the block gas limit and any cap per transaction
 
-If loop_bound is unbounded AND gas_per_iteration > 30M / estimated_max_users:
+If loop_bound is unbounded AND gas_per_iteration > max_tx_gas / estimated_max_users:
   → UNBOUNDED LOOP DOS
 ```
 
@@ -304,8 +305,8 @@ Task Progress:
 **Growth Analysis:**
   Current users/entries: [N]
   Gas per iteration: [X gas]
-  Block gas limit: 30,000,000
-  Max iterations before DoS: [30M / X]
+  Gas one transaction can have: [16,777,216 on Ethereum, look it up for other chains]
+  Max iterations before DoS: [gas one transaction can have / X]
   Estimated time to DoS: [based on growth rate]
 
 **Attack Scenario:**
@@ -335,7 +336,8 @@ For gas griefing vectors, see [{baseDir}/references/gas-griefing-vectors.md]({ba
 ## Rationalizations to Reject
 
 - "The array will never get that large" → Growth is often exponential; what's 100 today is 10,000 next month
-- "Gas limits will increase" → Block gas limit increases are slow and unpredictable; don't depend on future changes
+- "Gas limits will increase" → The limit of a block does, but one Ethereum transaction can't use more than 16,777,216 gas since December 2025 (EIP-7825); don't depend on future changes
+- "We measured the gas, it fits" → Costs change too: a new storage slot on Ethereum goes from 22,100 gas to 110,020 on 26 January 2027 (EIP-8037, EIP-8038)
 - "Nobody would pay to stuff blocks" → Block stuffing cost is often less than the value of the operation being blocked
 - "The attacker gains nothing" → Griefing attacks are about harming others, not profiting; competitors and malicious actors exist
 - "We can always migrate" → Migration with locked funds or broken state is extremely difficult
