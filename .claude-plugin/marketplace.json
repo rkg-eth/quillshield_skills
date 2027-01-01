@@ -54,7 +54,7 @@
       "name": "input-arithmetic-safety",
       "source": "./plugins/input-arithmetic-safety",
       "description": "Detects input validation failures and arithmetic vulnerabilities — precision loss, rounding exploitation, ERC4626 inflation attacks, unsafe casting, and unchecked block risks.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": { "name": "QuillShield" }
     },
     {
