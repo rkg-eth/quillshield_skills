@@ -7,7 +7,7 @@ Security for Solidity smart contracts, in the AI app where you write them. Ask f
 | Skill | What happens | Cost |
 | --- | --- | --- |
 | `solidity-security-review` | Your assistant reads what changed in your contracts and writes down the rules they have to keep. It compares the code with real, fixed bugs from contracts of its kind, out of 272 in public audit reports, lets Foundry or Hardhat 3 attack the rules with thousands of random calls, and shows each bug with a test. | Free, no account |
-| `quillshield-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and nothing starts before you say yes. | From $49 (as of November 2026) |
+| `quillshield-audit` | QuillShield's agents audit the whole repository. You see a fixed price first, and your assistant waits for your yes. | From $49 (as of November 2026) |
 | `fix-audit-findings` | Your assistant takes the findings of an audit one at a time: make the attack happen, fix it, keep the test. It works with QuillShield audits and with any auditor's report. | Free |
 
 Try one of these:
@@ -112,12 +112,12 @@ The account is free, and new accounts get $50 in credit, good for up to half of 
 
 ## What it runs, reads and sends
 
-- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it. Your app asks you first, the way it always does. The attack tests go into your project. Fixes are tried in a copy of it first, and your contracts change only after you say yes. If there is no test tool, your assistant can load Foundry and the Solidity compiler from npm into a new folder. It asks you before it does that.
+- **On your machine:** your assistant runs `git`, your project's own test tool (`forge` or Hardhat), and Slither if you have it, with the permissions you gave your app. The attack tests go into your project. Fixes are tried in a copy of it first, and your assistant asks before it changes your contracts. If there is no test tool, it can load Foundry and the Solidity compiler from npm into a new folder, and it asks you before that too.
 - **`solidity-security-review` sends nothing to QuillShield.** Your assistant reads your code the way it does in any other chat.
 - **`quillshield-audit` sends the repository address, the branch or commit, the files to audit and a coupon code if you have one** to `https://shield.quillaudits.com/mcp`. QuillShield then reads the repository from GitHub or GitLab to audit it.
 - **`fix-audit-findings` reads your findings** from the same address when you ask for a QuillShield audit. With a report file it sends nothing.
 - **Sign-in** happens in your browser. The plugin holds no key and no password. To take the access back, delete its key in QuillShield under Settings, API keys.
-- **Payment** comes only from the prepaid credit in your QuillShield account, after you say yes to the price in the chat. You add credit in the browser. The plugin never touches a crypto wallet and never signs a transaction.
+- **Payment** comes only from the prepaid credit in your QuillShield account. Your assistant shows you the price and waits for your yes. If your app can ask you before a payment, leave that question switched on. You add credit in the browser. The plugin never touches a crypto wallet and never signs a transaction.
 - There are no hooks, no scripts, no background programs and no tracking in this plugin.
 
 ## Good to know
