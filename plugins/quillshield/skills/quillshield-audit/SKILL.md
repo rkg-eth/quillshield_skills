@@ -1,6 +1,6 @@
 ---
 name: quillshield-audit
-description: Run a QuillShield full audit of a Solidity repository through the QuillShield connector, from the price to the findings. Use when the user asks for a QuillShield audit, wants to know what it would cost to audit their contracts with QuillShield, or asks about a QuillShield audit that is running or finished. An audit costs money, so the fixed price comes first and nothing starts before a clear yes. For a free look at a change in the user's own project, use solidity-security-review.
+description: Run a QuillShield full audit of a Solidity repository through the QuillShield connector, from the price to the findings. Use when the user asks for a QuillShield audit, wants to know what it would cost to audit their contracts with QuillShield, or asks about a QuillShield audit that is running or finished. An audit costs money, so it shows the fixed price first and waits for a clear yes. For a free look at a change in the user's own project, use solidity-security-review.
 ---
 
 # QuillShield full audit
