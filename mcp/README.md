@@ -2,6 +2,8 @@
 
 Full AI audits of Solidity smart contracts, from the AI app where you write them. Ask what an audit of your repository would cost, say yes to the price, and go through the findings in the same chat. Each finding comes with the exact lines, the impact, a recommended fix and a proof of concept exploit.
 
+You can start free: ask your app to check a contract with QuillShield's free review guide. Your app does that review itself. We charge nothing for it, and no code goes to QuillShield.
+
 The server is hosted at `https://shield.quillaudits.com/mcp`. There is nothing to install and no API key to copy. You sign in to [QuillShield](https://shield.quillaudits.com/?ref=github-mcp) in your browser and approve the app. The account is free, and new accounts get $50 in credit, good for up to half of an order.
 
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_QuillShield-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=quillshield&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fshield.quillaudits.com%2Fmcp%22%7D)
@@ -18,7 +20,8 @@ The server is hosted at `https://shield.quillaudits.com/mcp`. There is nothing t
 | **Codex** | `codex mcp add quillshield --url https://shield.quillaudits.com/mcp`<br>The sign-in starts right away. |
 | **Antigravity** | `agy mcp add quillshield https://shield.quillaudits.com/mcp`<br>Then type `/mcp`, pick **quillshield** and choose **Authenticate**. After you approve in the browser, paste the code it shows you. |
 | **Gemini CLI** | `gemini mcp add --transport http --scope user quillshield https://shield.quillaudits.com/mcp`<br>Then type `/mcp auth quillshield` to sign in. |
-| **Cursor (now Grok Build)** | [Install in Cursor](https://cursor.com/en/install-mcp?name=quillshield&config=eyJ1cmwiOiJodHRwczovL3NoaWVsZC5xdWlsbGF1ZGl0cy5jb20vbWNwIn0%3D), or add the server to `~/.cursor/mcp.json` with the lines below. |
+| **Cursor (now Grok Build)** | Type `/add-plugin quillshield` in the chat, or add QuillShield from the [plugin marketplace](https://cursor.com/marketplace/cursor/quillshield).<br>By hand: [Install in Cursor](https://cursor.com/en/install-mcp?name=quillshield&config=eyJ1cmwiOiJodHRwczovL3NoaWVsZC5xdWlsbGF1ZGl0cy5jb20vbWNwIn0%3D), or add the lines below to `~/.cursor/mcp.json`. |
+| **Grok Bot** | Choose **Connect apps**, search for **QuillShield** and add it. If the search doesn't find it, choose **Add a custom connector** in the desktop app, pick the type **Remote HTTPS** and enter the address above. |
 
 Any other app that takes a remote MCP server with streamable HTTP and OAuth works with the same address.
 
@@ -54,15 +57,18 @@ Cursor, in `~/.cursor/mcp.json` or in `.cursor/mcp.json` of your project. Antigr
 
 ## Ask in plain words
 
+- "Check the contracts in this project with QuillShield's free review guide."
 - "What would a QuillShield audit of `https://github.com/your-org/your-repo` cost? Don't pay yet."
 - "Yes, start that audit and tell me when it is done."
 - "Show me the Critical and High findings of my last audit, with the fix for each."
 - "Is there a report I can send to my team?"
 
+The first one is free. Your app reviews the code itself, in your project or in a contract you paste into the chat, and the work counts towards your own limits in the app. It is not a QuillShield audit. [This article](https://shield.quillaudits.com/blog/free-solidity-review/?ref=github-mcp) shows one review from start to finish, with its tests.
+
 ## What happens in an audit
 
 1. **Price.** Your assistant sends the repository address and the branch or commit. You get a fixed price that stays valid for 7 days. A full audit starts at $49, and 1,000 lines of Solidity cost $379 (as of November 2026).
-2. **Your yes.** Nothing starts and nothing is paid before you agree in the chat. The audit is paid from the prepaid credit in your QuillShield account. The server can't charge a card or add money: you top up in your browser.
+2. **Your yes.** Look at the price and say yes in the chat. Nothing is paid without an explicit confirm. If your app can ask you before a payment, leave that question switched on. The audit is paid from the prepaid credit in your QuillShield account. The server can't charge a card or add money: you top up in your browser.
 3. **Audit.** QuillShield builds a security graph of the code and lists the invariants it must keep. A separate reviewer agent tries to disprove every finding before you see it.
 4. **Findings.** Your assistant reads them to you by severity, and you can fix them right there. The report downloads as Markdown or PDF.
 
@@ -72,6 +78,7 @@ Here is [a full audit you can read without an account](https://shield.quillaudit
 
 | For | Tools |
 | --- | --- |
+| The free review | `get_review_guide` |
 | Getting a price | `submit_audit`, `create_quote`, `get_quote`, `list_quotes`, `apply_coupon`, `remove_coupon` |
 | Running an audit | `pay_quote`, `start_audit`, `watch_audit`, `cancel_audit` |
 | Reading the results | `list_findings`, `get_report`, `get_audit`, `list_audits` |
